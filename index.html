@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clarytiq — Understand Complexity. Clearly.</title>
+    <meta name="description"
+        content="Clarytiq is an AI system that helps you understand complex topics by breaking them into structured, visual reasoning models. Currently in Pre-Production." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #08090d;
+            --bg-secondary: #0e1017;
+            --bg-card: #12141c;
+            --bg-card-hover: #181b26;
+            --text-primary: #e8e9ed;
+            --text-secondary: #8b8f9e;
+            --text-muted: #5a5e6e;
+            --accent: #5b7cf7;
+            --accent-soft: rgba(91, 124, 247, 0.12);
+            --accent-glow: rgba(91, 124, 247, 0.25);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.1);
+            --radius: 12px;
+            --radius-lg: 20px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        ::selection {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+
+        a:hover {
+            opacity: 0.8;
+        }
+
+        /* ===== LAYOUT ===== */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 20px 0;
+            background: rgba(8, 9, 13, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+            opacity: 1;
+        }
+
+        .nav-cta {
+            font-size: 0.8125rem !important;
+            color: var(--accent) !important;
+            padding: 8px 20px;
+            border: 1px solid rgba(91, 124, 247, 0.3);
+            border-radius: 8px;
+            transition: all 0.2s !important;
+        }
+
+        .nav-cta:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: var(--font);
+            letter-spacing: -0.01em;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+            font-weight: 400;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: var(--font);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* ===== HERO ===== */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-bg canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.3;
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 720px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(91, 124, 247, 0.15);
+            border-radius: 100px;
+            font-size: 0.8125rem;
+            color: var(--accent);
+            font-weight: 500;
+            margin-bottom: 32px;
+            letter-spacing: 0.02em;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 5.5vw, 4rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.035em;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .hero-content h1 .gradient-text {
+            background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 50%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-content p {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 540px;
+            margin: 0 auto 40px;
+            line-height: 1.75;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ===== SECTION HEADERS ===== */
+        .section-label {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+            font-family: var(--mono);
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .section-desc {
+            font-size: 1.0625rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.75;
+        }
+
+        .section-header {
+            margin-bottom: 64px;
+        }
+
+        .section-header.centered {
+            text-align: center;
+        }
+
+        .section-header.centered .section-desc {
+            margin: 0 auto;
+        }
+
+        /* ===== PROBLEM SECTION ===== */
+        #problem {
+            border-top: 1px solid var(--border);
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+        }
+
+        .problem-text .section-desc {
+            margin-bottom: 32px;
+        }
+
+        .problem-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .problem-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .problem-list li .icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            color: #f87171;
+            opacity: 0.8;
+        }
+
+        .problem-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .noise-card {
+            padding: 20px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s;
+        }
+
+        .noise-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+        }
+
+        .noise-card .noise-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.125rem;
+        }
+
+        .noise-card .noise-icon.red {
+            background: rgba(248, 113, 113, 0.1);
+        }
+
+        .noise-card .noise-icon.yellow {
+            background: rgba(251, 191, 36, 0.1);
+        }
+
+        .noise-card .noise-icon.orange {
+            background: rgba(251, 146, 60, 0.1);
+        }
+
+        .noise-card h4 {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .noise-card p {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ===== SOLUTION SECTION ===== */
+        #solution {
+            border-top: 1px solid var(--border);
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .solution-card {
+            padding: 32px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            transition: all 0.35s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .solution-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+
+        .solution-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .solution-card:hover::before {
+            opacity: 1;
+        }
+
+        .solution-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 1.25rem;
+            color: var(--accent);
+        }
+
+        .solution-card h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: -0.01em;
+        }
+
+        .solution-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        #how-it-works {
+            border-top: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 36px;
+            left: 60px;
+            right: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border), var(--accent-glow), var(--accent-glow), var(--border));
+            z-index: 0;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            font-family: var(--mono);
+            transition: all 0.3s;
+        }
+
+        .step:hover .step-number {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .step h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .step p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ===== VALUE PROPOSITION ===== */
+        #value {
+            border-top: 1px solid var(--border);
+        }
+
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .value-card {
+            padding: 40px 32px;
+            text-align: center;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            transition: all 0.35s;
+        }
+
+        .value-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-3px);
+        }
+
+        .value-icon {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .value-card h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: -0.01em;
+        }
+
+        .value-card p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ===== USE CASES ===== */
+        #use-cases {
+            border-top: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .use-case {
+            padding: 28px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .use-case:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+
+        .use-case-icon {
+            font-size: 1.75rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .use-case h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .use-case p {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ===== PHILOSOPHY ===== */
+        #philosophy {
+            border-top: 1px solid var(--border);
+        }
+
+        .philosophy-content {
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .philosophy-content .quote-mark {
+            font-size: 4rem;
+            color: var(--accent);
+            opacity: 0.3;
+            line-height: 1;
+            margin-bottom: 16px;
+            font-family: Georgia, serif;
+        }
+
+        .philosophy-content blockquote {
+            font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+            font-weight: 500;
+            line-height: 1.5;
+            letter-spacing: -0.02em;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .philosophy-content blockquote em {
+            color: var(--accent);
+            font-style: normal;
+        }
+
+        .philosophy-content .philosophy-desc {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.75;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        /* ===== FINAL CTA ===== */
+        #cta {
+            border-top: 1px solid var(--border);
+            background: var(--bg-secondary);
+            text-align: center;
+        }
+
+        .cta-content {
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        .cta-content h2 {
+            font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .cta-content p {
+            font-size: 1.0625rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.7;
+        }
+
+        .cta-form {
+            display: flex;
+            gap: 12px;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        .cta-form input {
+            flex: 1;
+            padding: 14px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            font-family: var(--font);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .cta-form input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .cta-form input:focus {
+            border-color: var(--accent);
+        }
+
+        .cta-form button {
+            flex-shrink: 0;
+        }
+
+        .cta-note {
+            margin-top: 16px;
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+
+        footer p {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        footer .footer-links {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 12px;
+            list-style: none;
+        }
+
+        footer .footer-links a {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        footer .footer-links a:hover {
+            color: var(--text-secondary);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== MOBILE NAV ===== */
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .mobile-toggle svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            section {
+                padding: 80px 0;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .problem-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .solution-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+            }
+
+            .steps::before {
+                display: none;
+            }
+
+            .value-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .use-cases-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .cta-form {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 600px) {
+            section {
+                padding: 64px 0;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .use-cases-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== NAVIGATION ===== -->
+    <nav>
+        <div class="container">
+            <div class="logo">Clary<span>tiq</span></div>
+            <ul class="nav-links">
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#use-cases">Use Cases</a></li>
+                <li><a href="#philosophy">Philosophy</a></li>
+                <li><a href="#cta" class="nav-cta">Request Access</a></li>
+            </ul>
+            <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section id="hero">
+        <div class="hero-bg">
+            <canvas id="nodeCanvas"></canvas>
+        </div>
+        <div class="hero-glow"></div>
+        <div class="hero-content fade-in">
+            <div class="hero-badge">Currently in Pre-Production</div>
+            <h1>Think in Systems,<br><span class="gradient-text">Not Noise.</span></h1>
+            <p>Clarytiq is an AI system that transforms complex topics into structured, visual reasoning models — so you
+                can see how things connect, not just read about them.</p>
+            <div class="hero-buttons">
+                <a href="#cta" class="btn-primary">Request Early Access <span>&rarr;</span></a>
+                <a href="#how-it-works" class="btn-secondary">See How It Works</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PROBLEM ===== -->
+    <section id="problem">
+        <div class="container">
+            <div class="problem-grid">
+                <div class="problem-text fade-in">
+                    <div class="section-label">The Problem</div>
+                    <h2 class="section-title">Information is everywhere.<br>Understanding is not.</h2>
+                    <p class="section-desc">
+                        We live in an era of infinite information but limited comprehension. The more data we consume,
+                        the harder it becomes to see the structures beneath the surface — the relationships, trade-offs,
+                        and second-order effects that actually matter.
+                    </p>
+                    <ul class="problem-list">
+                        <li>
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Documents bury insights under walls of text
+                        </li>
+                        <li>
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Spreadsheets show data, not reasoning
+                        </li>
+                        <li>
+                            <svg class="icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Chatbots give answers without showing their work
+                        </li>
+                    </ul>
+                </div>
+                <div class="problem-visual fade-in">
+                    <div class="noise-card">
+                        <div class="noise-icon red">📄</div>
+                        <div>
+                            <h4>Fragmented Sources</h4>
+                            <p>Critical insights scattered across dozens of tabs, documents, and conversations.</p>
+                        </div>
+                    </div>
+                    <div class="noise-card">
+                        <div class="noise-icon yellow">⚡</div>
+                        <div>
+                            <h4>Cognitive Overload</h4>
+                            <p>Too many variables to hold in working memory — complexity outpaces comprehension.</p>
+                        </div>
+                    </div>
+                    <div class="noise-card">
+                        <div class="noise-icon orange">🔗</div>
+                        <div>
+                            <h4>Missing Connections</h4>
+                            <p>No tool shows how separate ideas relate, conflict, or compound over time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SOLUTION ===== -->
+    <section id="solution">
+        <div class="container">
+            <div class="section-header centered fade-in">
+                <div class="section-label">The Solution</div>
+                <h2 class="section-title">Clarity Over Information.</h2>
+                <p class="section-desc">
+                    Clarytiq doesn't just retrieve information — it structures it. By mapping variables, relationships,
+                    and outcomes, it turns overwhelming complexity into navigable models.
+                </p>
+            </div>
+            <div class="solution-grid">
+                <div class="solution-card fade-in">
+                    <div class="solution-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            viewBox="0 0 24 24">
+                            <circle cx="12" cy="5" r="3" />
+                            <circle cx="5" cy="19" r="3" />
+                            <circle cx="19" cy="19" r="3" />
+                            <path d="M12 8v3m-5.5 5L10 14m8.5 5L15 14" />
+                        </svg>
+                    </div>
+                    <h3>Map Variables</h3>
+                    <p>Automatically identifies the key variables in any complex topic and maps their relationships in a
+                        structured, visual model.</p>
+                </div>
+                <div class="solution-card fade-in">
+                    <div class="solution-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            viewBox="0 0 24 24">
+                            <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <h3>Reveal Cause &amp; Effect</h3>
+                    <p>Goes beyond surface-level answers to show causal chains — how changing one factor ripples through
+                        the entire system.</p>
+                </div>
+                <div class="solution-card fade-in">
+                    <div class="solution-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            viewBox="0 0 24 24">
+                            <path d="M9 17H7A5 5 0 017 7h2m6 0h2a5 5 0 010 10h-2m-6-5h6" />
+                        </svg>
+                    </div>
+                    <h3>Generate Scenarios</h3>
+                    <p>Produces multiple plausible outcomes based on different assumptions, so you can compare futures
+                        rather than guess at one.</p>
+                </div>
+                <div class="solution-card fade-in">
+                    <div class="solution-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"
+                            viewBox="0 0 24 24">
+                            <path
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <h3>Explain Reasoning</h3>
+                    <p>Every model comes with transparent reasoning. No black boxes — you see exactly how conclusions
+                        are reached and why.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section id="how-it-works">
+        <div class="container">
+            <div class="section-header centered fade-in">
+                <div class="section-label">Process</div>
+                <h2 class="section-title">How Clarytiq Works</h2>
+                <p class="section-desc">From raw complexity to structured clarity in four steps.</p>
+            </div>
+            <div class="steps fade-in">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <h3>Input a Topic</h3>
+                    <p>Describe what you want to understand — a market trend, policy impact, strategic decision.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <h3>AI Builds a Model</h3>
+                    <p>Clarytiq identifies key variables and constructs a structured reasoning framework around them.
+                    </p>
+                </div>
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <h3>Generate Outcomes</h3>
+                    <p>Multiple scenarios are produced based on different assumptions and variable interactions.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">04</div>
+                    <h3>Explore &amp; Modify</h3>
+                    <p>Navigate the model, adjust variables, and test your own hypotheses interactively.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== VALUE PROPOSITION ===== -->
+    <section id="value">
+        <div class="container">
+            <div class="section-header centered fade-in">
+                <div class="section-label">Why Clarytiq</div>
+                <h2 class="section-title">Understand Complexity. Clearly.</h2>
+            </div>
+            <div class="value-grid fade-in">
+                <div class="value-card">
+                    <span class="value-icon">🧠</span>
+                    <h3>Understand Faster</h3>
+                    <p>Skip the noise. Structured models let you grasp complex topics in minutes instead of hours of
+                        research.</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-icon">🔀</span>
+                    <h3>Explore Outcomes</h3>
+                    <p>See multiple possible futures side-by-side. Compare scenarios instead of betting on a single
+                        prediction.</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-icon">🎯</span>
+                    <h3>Decide Better</h3>
+                    <p>When you understand the system, you make better choices. Clarytiq makes the system visible.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== USE CASES ===== -->
+    <section id="use-cases">
+        <div class="container">
+            <div class="section-header centered fade-in">
+                <div class="section-label">Applications</div>
+                <h2 class="section-title">Built for Complex Thinking</h2>
+                <p class="section-desc">Wherever there are interconnected variables and uncertain outcomes, Clarytiq
+                    brings clarity.</p>
+            </div>
+            <div class="use-cases-grid fade-in">
+                <div class="use-case">
+                    <span class="use-case-icon">📈</span>
+                    <h3>Economics</h3>
+                    <p>Model policy effects, market dynamics, and macroeconomic interactions.</p>
+                </div>
+                <div class="use-case">
+                    <span class="use-case-icon">🌐</span>
+                    <h3>Geopolitics</h3>
+                    <p>Map power structures, alliance dynamics, and multi-actor decision scenarios.</p>
+                </div>
+                <div class="use-case">
+                    <span class="use-case-icon">♟️</span>
+                    <h3>Business Strategy</h3>
+                    <p>Evaluate strategic options, competitive landscapes, and resource trade-offs.</p>
+                </div>
+                <div class="use-case">
+                    <span class="use-case-icon">✍️</span>
+                    <h3>Content Creation</h3>
+                    <p>Research and structure complex narratives with structured, source-aware reasoning.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PHILOSOPHY ===== -->
+    <section id="philosophy">
+        <div class="container">
+            <div class="philosophy-content fade-in">
+                <div class="section-label">Philosophy</div>
+                <div class="quote-mark">"</div>
+                <blockquote>
+                    This AI does not replace your thinking.<br>
+                    It <em>amplifies</em> it.
+                </blockquote>
+                <p class="philosophy-desc">
+                    Clarytiq is designed as a reasoning partner, not an oracle. It doesn't tell you what to think — it
+                    shows you the structures, relationships, and possibilities so you can think more clearly. The human
+                    stays at the center. The AI makes the invisible visible.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FINAL CTA ===== -->
+    <section id="cta">
+        <div class="container">
+            <div class="cta-content fade-in">
+                <div class="section-label">Early Access</div>
+                <h2>Be among the first to<br>experience Clarytiq.</h2>
+                <p>We're building something thoughtful. Join the early access list and be the first to explore
+                    structured reasoning when we launch.</p>
+                <form class="cta-form" id="ctaForm" onsubmit="handleSubmit(event)">
+                    <input type="email" id="emailInput" placeholder="you@example.com" required
+                        aria-label="Email address" />
+                    <button type="submit" class="btn-primary">Request Access</button>
+                </form>
+                <p class="cta-note">No spam. We'll only reach out when there's something real to share.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Clarytiq. All rights reserved.</p>
+            <ul class="footer-links">
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Terms</a></li>
+                <li><a href="mailto:hello@clarytiq.com">Contact</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script>
+        // === ANIMATED NODE GRAPH BACKGROUND ===
+        const canvas = document.getElementById('nodeCanvas');
+        const ctx = canvas.getContext('2d');
+        let nodes = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createNodes() {
+            nodes = [];
+            const count = Math.floor((canvas.width * canvas.height) / 18000);
+            for (let i = 0; i < count; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    radius: Math.random() * 1.5 + 0.5,
+                    opacity: Math.random() * 0.5 + 0.1
+                });
+            }
+        }
+
+        function drawNodes() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connections
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[i].x - nodes[j].x;
+                    const dy = nodes[i].y - nodes[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        const opacity = (1 - dist / 120) * 0.12;
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(91, 124, 247, ${opacity})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw nodes
+            for (const node of nodes) {
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(91, 124, 247, ${node.opacity})`;
+                ctx.fill();
+
+                // Move
+                node.x += node.vx;
+                node.y += node.vy;
+
+                // Wrap around edges
+                if (node.x < 0) node.x = canvas.width;
+                if (node.x > canvas.width) node.x = 0;
+                if (node.y < 0) node.y = canvas.height;
+                if (node.y > canvas.height) node.y = 0;
+            }
+
+            animationId = requestAnimationFrame(drawNodes);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            createNodes();
+        });
+
+        resizeCanvas();
+        createNodes();
+        drawNodes();
+
+        // === SCROLL ANIMATIONS ===
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // === CTA FORM ===
+        function handleSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const btn = e.target.querySelector('button');
+            btn.textContent = 'Thank you ✓';
+            btn.style.background = '#22c55e';
+            btn.disabled = true;
+            document.getElementById('emailInput').disabled = true;
+
+            // Reset after 3 seconds
+            setTimeout(() => {
+                btn.textContent = 'Request Access';
+                btn.style.background = '';
+                btn.disabled = false;
+                document.getElementById('emailInput').disabled = false;
+                document.getElementById('emailInput').value = '';
+            }, 3000);
+        }
+
+        // === SMOOTH NAV SCROLL ===
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
