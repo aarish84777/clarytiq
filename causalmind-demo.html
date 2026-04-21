@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CausalMind — Interactive Causal Reasoning Demo</title>
+    <meta name="description"
+        content="CausalMind by Clarytiq: an interactive demo that visualizes causal relationships, scenarios, and system-level thinking in real time." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+
+    <!-- React via CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #06070b;
+            --bg-secondary: #0c0d14;
+            --bg-card: #11131c;
+            --bg-card-hover: #181b28;
+            --bg-input: #0e1019;
+            --text-primary: #e8e9ed;
+            --text-secondary: #8b8f9e;
+            --text-muted: #5a5e6e;
+            --accent: #5b7cf7;
+            --accent-cyan: #22d3ee;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #fb7185;
+            --accent-soft: rgba(91, 124, 247, 0.12);
+            --accent-glow: rgba(91, 124, 247, 0.3);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --radius: 12px;
+            --radius-lg: 20px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        ::selection {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        #root {
+            min-height: 100vh;
+        }
+
+        /* ===== AMBIENT BACKGROUND ===== */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .ambient-bg .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .ambient-bg .orb:nth-child(1) {
+            width: 600px;
+            height: 600px;
+            background: var(--accent);
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .ambient-bg .orb:nth-child(2) {
+            width: 500px;
+            height: 500px;
+            background: var(--accent-purple);
+            bottom: -15%;
+            right: -10%;
+            animation-delay: -7s;
+        }
+
+        .ambient-bg .orb:nth-child(3) {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-cyan);
+            top: 40%;
+            left: 50%;
+            animation-delay: -14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 15px) scale(0.95); }
+        }
+
+        /* ===== GRID OVERLAY ===== */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(91, 124, 247, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(91, 124, 247, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 16px 32px;
+            background: rgba(6, 7, 11, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .topbar-logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: #fff;
+        }
+
+        .topbar-logo-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .topbar-logo-text span {
+            background: linear-gradient(135deg, var(--accent), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .topbar-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(91, 124, 247, 0.15);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 500;
+            letter-spacing: 0.04em;
+        }
+
+        .topbar-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8125rem;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .app-layout {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            grid-template-rows: auto 1fr;
+            min-height: calc(100vh - 69px);
+            gap: 0;
+        }
+
+        /* ===== INPUT SECTION ===== */
+        .input-section {
+            grid-column: 1 / -1;
+            padding: 32px 40px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 16px 24px;
+            padding-left: 52px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: var(--font);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(91, 124, 247, 0.1), 0 0 30px rgba(91, 124, 247, 0.05);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .generate-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, var(--accent), #7c5cf7);
+            color: #fff;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: var(--font);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .generate-btn:hover::before {
+            opacity: 1;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 32px rgba(91, 124, 247, 0.35);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn.loading {
+            pointer-events: none;
+        }
+
+        .generate-btn .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== GRAPH AREA ===== */
+        .graph-area {
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+        }
+
+        .graph-canvas {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .graph-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            color: var(--text-muted);
+        }
+
+        .graph-placeholder-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px dashed rgba(91, 124, 247, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .graph-placeholder p {
+            font-size: 0.9375rem;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .graph-placeholder p span {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        /* ===== GRAPH NODES ===== */
+        .graph-node {
+            position: absolute;
+            cursor: pointer;
+            transform: scale(0);
+            opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            z-index: 10;
+        }
+
+        .graph-node.visible {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .graph-node.selected .node-inner {
+            border-color: var(--accent);
+            box-shadow:
+                0 0 20px rgba(91, 124, 247, 0.4),
+                0 0 60px rgba(91, 124, 247, 0.15),
+                inset 0 0 20px rgba(91, 124, 247, 0.05);
+        }
+
+        .node-inner {
+            padding: 16px 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-hover);
+            border-radius: 16px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            min-width: 140px;
+        }
+
+        .node-inner:hover {
+            border-color: rgba(91, 124, 247, 0.4);
+            background: var(--bg-card-hover);
+            box-shadow: 0 0 30px rgba(91, 124, 247, 0.15);
+        }
+
+        .node-glow {
+            position: absolute;
+            inset: -2px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-purple));
+            opacity: 0;
+            z-index: -1;
+            filter: blur(8px);
+            transition: opacity 0.3s;
+        }
+
+        .graph-node.selected .node-glow,
+        .node-inner:hover .node-glow {
+            opacity: 0.3;
+        }
+
+        .node-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .node-value {
+            font-size: 0.6875rem;
+            font-family: var(--mono);
+            color: var(--accent);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .node-pulse {
+            position: absolute;
+            inset: -4px;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            opacity: 0;
+            animation: node-pulse-anim 2s ease-out infinite;
+        }
+
+        .graph-node.selected .node-pulse {
+            animation: node-pulse-anim 2s ease-out infinite;
+        }
+
+        .graph-node:not(.selected) .node-pulse {
+            animation: none;
+            opacity: 0;
+        }
+
+        @keyframes node-pulse-anim {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.15); opacity: 0; }
+        }
+
+        /* ===== SVG EDGES ===== */
+        .graph-edges {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .graph-edges svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .edge-line {
+            stroke-dasharray: 200;
+            stroke-dashoffset: 200;
+            transition: stroke-dashoffset 1.2s ease;
+        }
+
+        .edge-line.visible {
+            stroke-dashoffset: 0;
+        }
+
+        .edge-label-bg {
+            opacity: 0;
+            transition: opacity 0.6s ease 0.8s;
+        }
+
+        .edge-label-bg.visible {
+            opacity: 1;
+        }
+
+        .edge-label-text {
+            opacity: 0;
+            transition: opacity 0.6s ease 0.8s;
+        }
+
+        .edge-label-text.visible {
+            opacity: 1;
+        }
+
+        /* ===== SCENARIO PANEL ===== */
+        .scenario-panel {
+            background: var(--bg-secondary);
+            border-left: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            padding: 24px 28px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            margin-bottom: 4px;
+        }
+
+        .panel-header p {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        .scenarios-list {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .scenario-card {
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            transition: all 0.3s;
+            cursor: default;
+            opacity: 0;
+            transform: translateX(20px);
+            animation: slide-in 0.5s ease forwards;
+        }
+
+        .scenario-card:nth-child(1) { animation-delay: 0.2s; }
+        .scenario-card:nth-child(2) { animation-delay: 0.4s; }
+        .scenario-card:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes slide-in {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .scenario-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+        }
+
+        .scenario-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+
+        .scenario-badge.high {
+            background: rgba(251, 113, 133, 0.12);
+            color: var(--accent-rose);
+        }
+
+        .scenario-badge.controlled {
+            background: rgba(52, 211, 153, 0.12);
+            color: var(--accent-emerald);
+        }
+
+        .scenario-badge.low {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--accent-amber);
+        }
+
+        .scenario-card h3 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+        }
+
+        .scenario-card p {
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            margin-bottom: 14px;
+        }
+
+        .scenario-factors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .factor-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-family: var(--mono);
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .factor-tag.changed {
+            border-color: rgba(91, 124, 247, 0.3);
+            background: rgba(91, 124, 247, 0.08);
+            color: var(--accent);
+        }
+
+        /* ===== EMPTY PANEL STATE ===== */
+        .panel-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .panel-empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .panel-empty p {
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        /* ===== NODE DETAIL POPUP ===== */
+        .node-detail {
+            padding: 16px;
+        }
+
+        .node-detail-card {
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid rgba(91, 124, 247, 0.2);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+        }
+
+        .node-detail-card h3 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .node-detail-card h3 .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .value-slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .value-slider-label span:last-child {
+            font-family: var(--mono);
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .value-options {
+            display: flex;
+            gap: 8px;
+        }
+
+        .value-option {
+            flex: 1;
+            padding: 10px 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 500;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .value-option:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .value-option.active {
+            border-color: var(--accent);
+            background: rgba(91, 124, 247, 0.1);
+            color: var(--accent);
+        }
+
+        /* ===== IMPACT INDICATOR ===== */
+        .impact-list {
+            margin-top: 16px;
+        }
+
+        .impact-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8125rem;
+        }
+
+        .impact-item:last-child {
+            border-bottom: none;
+        }
+
+        .impact-item .name {
+            color: var(--text-secondary);
+        }
+
+        .impact-item .impact-val {
+            font-family: var(--mono);
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .impact-val.positive {
+            color: var(--accent-emerald);
+        }
+
+        .impact-val.negative {
+            color: var(--accent-rose);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .app-layout {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 500px auto;
+            }
+
+            .graph-area {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .scenario-panel {
+                max-height: 50vh;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .input-section {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .generate-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .topbar {
+                padding: 12px 16px;
+            }
+
+            .topbar-badge {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-bg">
+        <div class="orb"></div>
+        <div class="orb"></div>
+        <div class="orb"></div>
+    </div>
+    <div class="grid-overlay"></div>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+        // ===== MOCK DATA =====
+        const MOCK_NODES = [
+            { id: 'oil',      label: 'Oil Prices',     x: 0.18, y: 0.30, value: 'MODERATE', color: '#fbbf24' },
+            { id: 'inflation',label: 'Inflation',       x: 0.50, y: 0.18, value: 'MODERATE', color: '#fb7185' },
+            { id: 'demand',   label: 'Consumer Demand', x: 0.80, y: 0.35, value: 'MODERATE', color: '#22d3ee' },
+            { id: 'interest', label: 'Interest Rates',  x: 0.50, y: 0.70, value: 'MODERATE', color: '#a78bfa' },
+            { id: 'gdp',      label: 'GDP Growth',      x: 0.22, y: 0.72, value: 'MODERATE', color: '#34d399' },
+            { id: 'employ',   label: 'Employment',      x: 0.78, y: 0.72, value: 'MODERATE', color: '#5b7cf7' },
+        ];
+
+        const MOCK_EDGES = [
+            { from: 'oil',      to: 'inflation', impact: '+ impact',  type: 'positive' },
+            { from: 'inflation',to: 'interest',  impact: '+ impact',  type: 'positive' },
+            { from: 'interest', to: 'demand',    impact: '– impact',  type: 'negative' },
+            { from: 'demand',   to: 'gdp',       impact: '+ impact',  type: 'positive' },
+            { from: 'gdp',      to: 'employ',    impact: '+ impact',  type: 'positive' },
+            { from: 'oil',      to: 'demand',    impact: '– impact',  type: 'negative' },
+            { from: 'interest', to: 'gdp',       impact: '– impact',  type: 'negative' },
+            { from: 'employ',   to: 'demand',    impact: '+ impact',  type: 'positive' },
+        ];
+
+        const VALUE_LEVELS = ['LOW', 'MODERATE', 'HIGH'];
+
+        // Scenario generation logic (fake)
+        function generateScenarios(nodes) {
+            const getVal = (id) => nodes.find(n => n.id === id)?.value || 'MODERATE';
+            const oilVal = getVal('oil');
+            const inflationVal = getVal('inflation');
+            const interestVal = getVal('interest');
+            const demandVal = getVal('demand');
+
+            const hasHigh = nodes.some(n => n.value === 'HIGH');
+            const hasLow = nodes.some(n => n.value === 'LOW');
+
+            return [
+                {
+                    id: 's1',
+                    title: 'High Inflation Scenario',
+                    badge: 'high',
+                    badgeText: 'HIGH RISK',
+                    description: oilVal === 'HIGH'
+                        ? 'Elevated oil prices are fueling runaway inflation. Central banks respond with aggressive rate hikes, cooling demand sharply and threatening recession.'
+                        : inflationVal === 'HIGH'
+                        ? 'Persistent inflationary pressures are eroding purchasing power. Consumer demand weakens as prices outpace wage growth across sectors.'
+                        : 'Moderate supply shocks could trigger an inflationary spiral if not contained. The economy shows early warning signs of overheating.',
+                    factors: [
+                        { label: `Oil: ${oilVal}`, changed: oilVal !== 'MODERATE' },
+                        { label: `Inflation: ${inflationVal === 'LOW' ? 'MODERATE' : 'HIGH'}`, changed: true },
+                        { label: `Rates: ${interestVal === 'LOW' ? 'MODERATE' : 'HIGH'}`, changed: interestVal !== 'MODERATE' },
+                        { label: `Demand: ${demandVal === 'HIGH' ? 'MODERATE' : 'LOW'}`, changed: demandVal !== 'MODERATE' },
+                    ],
+                },
+                {
+                    id: 's2',
+                    title: 'Controlled Scenario',
+                    badge: 'controlled',
+                    badgeText: 'STABLE',
+                    description: !hasHigh && !hasLow
+                        ? 'All key variables remain in equilibrium. Monetary policy is neutral, demand is steady, and growth continues at a sustainable pace.'
+                        : 'With careful calibration of interest rates and stable energy markets, the economy maintains its current trajectory with minimal disruption.',
+                    factors: [
+                        { label: `Oil: MODERATE`, changed: oilVal !== 'MODERATE' },
+                        { label: `Inflation: MODERATE`, changed: false },
+                        { label: `Rates: MODERATE`, changed: false },
+                        { label: `Growth: STEADY`, changed: false },
+                    ],
+                },
+                {
+                    id: 's3',
+                    title: 'Demand Slowdown Scenario',
+                    badge: 'low',
+                    badgeText: 'CAUTION',
+                    description: demandVal === 'LOW'
+                        ? 'Consumer spending has contracted significantly. Businesses cut investment and hiring, creating a negative feedback loop that threatens prolonged stagnation.'
+                        : interestVal === 'HIGH'
+                        ? 'Aggressive monetary tightening has cooled demand beyond targets. Asset prices decline as credit conditions tighten across the economy.'
+                        : 'A gradual demand slowdown is emerging as households reduce discretionary spending. The labor market shows early signs of softening.',
+                    factors: [
+                        { label: `Demand: ${demandVal === 'HIGH' ? 'MODERATE' : 'LOW'}`, changed: demandVal !== 'MODERATE' },
+                        { label: `GDP: ${getVal('gdp') === 'HIGH' ? 'MODERATE' : 'LOW'}`, changed: true },
+                        { label: `Employment: DECLINING`, changed: true },
+                        { label: `Rates: ${interestVal}`, changed: interestVal !== 'MODERATE' },
+                    ],
+                },
+            ];
+        }
+
+        // Node impact relationships
+        function getNodeImpacts(nodeId) {
+            const impacts = {
+                oil:       [{ name: 'Inflation', impact: '+', type: 'positive' }, { name: 'Consumer Demand', impact: '–', type: 'negative' }],
+                inflation: [{ name: 'Interest Rates', impact: '+', type: 'positive' }, { name: 'Purchasing Power', impact: '–', type: 'negative' }],
+                demand:    [{ name: 'GDP Growth', impact: '+', type: 'positive' }, { name: 'Employment', impact: '+', type: 'positive' }],
+                interest:  [{ name: 'Consumer Demand', impact: '–', type: 'negative' }, { name: 'GDP Growth', impact: '–', type: 'negative' }],
+                gdp:       [{ name: 'Employment', impact: '+', type: 'positive' }, { name: 'Tax Revenue', impact: '+', type: 'positive' }],
+                employ:    [{ name: 'Consumer Demand', impact: '+', type: 'positive' }, { name: 'Social Stability', impact: '+', type: 'positive' }],
+            };
+            return impacts[nodeId] || [];
+        }
+
+        // ===== COMPONENTS =====
+
+        function InputSection({ query, setQuery, onGenerate, isLoading }) {
+            return (
+                <div className="input-section">
+                    <div className="input-wrapper">
+                        <div className="input-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+                                <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                            </svg>
+                        </div>
+                        <input
+                            id="causal-input"
+                            type="text"
+                            placeholder="Analyze a complex topic..."
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && onGenerate()}
+                        />
+                    </div>
+                    <button id="generate-btn" className={`generate-btn ${isLoading ? 'loading' : ''}`} onClick={onGenerate}>
+                        {isLoading ? (
+                            <>
+                                <div className="spinner"></div>
+                                Generating...
+                            </>
+                        ) : (
+                            <>
+                                <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <path d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                </svg>
+                                Generate Model
+                            </>
+                        )}
+                    </button>
+                </div>
+            );
+        }
+
+        function GraphEdges({ nodes, edges, visible }) {
+            const svgRef = useRef(null);
+            const [dims, setDims] = useState({ w: 800, h: 600 });
+
+            useEffect(() => {
+                const container = svgRef.current?.parentElement;
+                if (container) {
+                    const ro = new ResizeObserver(entries => {
+                        for (const entry of entries) {
+                            setDims({ w: entry.contentRect.width, h: entry.contentRect.height });
+                        }
+                    });
+                    ro.observe(container);
+                    setDims({ w: container.clientWidth, h: container.clientHeight });
+                    return () => ro.disconnect();
+                }
+            }, []);
+
+            const nodeMap = useMemo(() => {
+                const map = {};
+                nodes.forEach(n => {
+                    map[n.id] = { x: n.x * dims.w, y: n.y * dims.h };
+                });
+                return map;
+            }, [nodes, dims]);
+
+            return (
+                <div className="graph-edges">
+                    <svg ref={svgRef}>
+                        <defs>
+                            <marker id="arrowPositive" viewBox="0 0 10 10" refX="9" refY="5"
+                                markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(52, 211, 153, 0.7)" />
+                            </marker>
+                            <marker id="arrowNegative" viewBox="0 0 10 10" refX="9" refY="5"
+                                markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(251, 113, 133, 0.7)" />
+                            </marker>
+                        </defs>
+                        {edges.map((edge, i) => {
+                            const from = nodeMap[edge.from];
+                            const to = nodeMap[edge.to];
+                            if (!from || !to) return null;
+
+                            const midX = (from.x + to.x) / 2;
+                            const midY = (from.y + to.y) / 2;
+                            const dx = to.x - from.x;
+                            const dy = to.y - from.y;
+                            const len = Math.sqrt(dx * dx + dy * dy);
+                            // Offset for curved paths
+                            const nx = -dy / len * 30;
+                            const ny = dx / len * 30;
+                            const cx = midX + nx;
+                            const cy = midY + ny;
+
+                            const color = edge.type === 'positive' ? 'rgba(52, 211, 153, 0.5)' : 'rgba(251, 113, 133, 0.5)';
+                            const markerId = edge.type === 'positive' ? 'arrowPositive' : 'arrowNegative';
+                            const labelColor = edge.type === 'positive' ? '#34d399' : '#fb7185';
+
+                            return (
+                                <g key={i}>
+                                    <path
+                                        className={`edge-line ${visible ? 'visible' : ''}`}
+                                        d={`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`}
+                                        fill="none"
+                                        stroke={color}
+                                        strokeWidth="1.5"
+                                        markerEnd={`url(#${markerId})`}
+                                        style={{ transitionDelay: `${0.3 + i * 0.15}s` }}
+                                    />
+                                    <rect
+                                        className={`edge-label-bg ${visible ? 'visible' : ''}`}
+                                        x={cx - 32} y={cy - 10}
+                                        width="64" height="20" rx="6"
+                                        fill="rgba(6, 7, 11, 0.85)"
+                                        stroke={color}
+                                        strokeWidth="0.5"
+                                        style={{ transitionDelay: `${0.8 + i * 0.1}s` }}
+                                    />
+                                    <text
+                                        className={`edge-label-text ${visible ? 'visible' : ''}`}
+                                        x={cx} y={cy + 3}
+                                        textAnchor="middle"
+                                        fill={labelColor}
+                                        fontSize="9"
+                                        fontFamily="'JetBrains Mono', monospace"
+                                        fontWeight="500"
+                                        style={{ transitionDelay: `${0.8 + i * 0.1}s` }}
+                                    >
+                                        {edge.impact}
+                                    </text>
+                                </g>
+                            );
+                        })}
+                    </svg>
+                </div>
+            );
+        }
+
+        function GraphNode({ node, index, isVisible, isSelected, onClick }) {
+            return (
+                <div
+                    className={`graph-node ${isVisible ? 'visible' : ''} ${isSelected ? 'selected' : ''}`}
+                    style={{
+                        left: `${node.x * 100}%`,
+                        top: `${node.y * 100}%`,
+                        transform: `translate(-50%, -50%) ${isVisible ? 'scale(1)' : 'scale(0)'}`,
+                        transitionDelay: `${index * 0.15}s`,
+                    }}
+                    onClick={() => onClick(node)}
+                >
+                    <div className="node-glow" style={{ background: `linear-gradient(135deg, ${node.color}, ${node.color}88)` }}></div>
+                    <div className="node-pulse"></div>
+                    <div className="node-inner">
+                        <div className="node-label">{node.label}</div>
+                        <div className="node-value" style={{ color: node.color }}>{node.value}</div>
+                    </div>
+                </div>
+            );
+        }
+
+        function GraphArea({ nodes, edges, nodesVisible, edgesVisible, selectedNode, onNodeClick }) {
+            return (
+                <div className="graph-area">
+                    {!nodesVisible ? (
+                        <div className="graph-placeholder">
+                            <div className="graph-placeholder-icon">🧠</div>
+                            <p>Enter a topic and click <span>Generate Model</span><br />to visualize causal relationships</p>
+                        </div>
+                    ) : (
+                        <div className="graph-canvas">
+                            <GraphEdges nodes={nodes} edges={edges} visible={edgesVisible} />
+                            {nodes.map((node, i) => (
+                                <GraphNode
+                                    key={node.id}
+                                    node={node}
+                                    index={i}
+                                    isVisible={nodesVisible}
+                                    isSelected={selectedNode?.id === node.id}
+                                    onClick={onNodeClick}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function ScenarioCard({ scenario }) {
+            return (
+                <div className="scenario-card" id={`scenario-${scenario.id}`}>
+                    <div className={`scenario-badge ${scenario.badge}`}>{scenario.badgeText}</div>
+                    <h3>{scenario.title}</h3>
+                    <p>{scenario.description}</p>
+                    <div className="scenario-factors">
+                        {scenario.factors.map((f, i) => (
+                            <span key={i} className={`factor-tag ${f.changed ? 'changed' : ''}`}>
+                                {f.label}
+                            </span>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function NodeDetail({ node, onValueChange }) {
+            const impacts = getNodeImpacts(node.id);
+            return (
+                <div className="node-detail">
+                    <div className="node-detail-card">
+                        <h3><span className="dot" style={{ background: node.color }}></span> {node.label}</h3>
+                        <div className="value-slider-label">
+                            <span>Set Value</span>
+                            <span style={{ color: node.color }}>{node.value}</span>
+                        </div>
+                        <div className="value-options">
+                            {VALUE_LEVELS.map(level => (
+                                <button
+                                    key={level}
+                                    id={`value-${node.id}-${level.toLowerCase()}`}
+                                    className={`value-option ${node.value === level ? 'active' : ''}`}
+                                    onClick={() => onValueChange(node.id, level)}
+                                >
+                                    {level}
+                                </button>
+                            ))}
+                        </div>
+                        {impacts.length > 0 && (
+                            <div className="impact-list">
+                                {impacts.map((imp, i) => (
+                                    <div key={i} className="impact-item">
+                                        <span className="name">{imp.name}</span>
+                                        <span className={`impact-val ${imp.type}`}>
+                                            {imp.impact} {imp.type === 'positive' ? '↑' : '↓'}
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function ScenarioPanel({ scenarios, selectedNode, nodes, onValueChange, isGenerated }) {
+            if (!isGenerated) {
+                return (
+                    <div className="scenario-panel">
+                        <div className="panel-header">
+                            <h2>Scenarios</h2>
+                            <p>Generate a model to see outcomes</p>
+                        </div>
+                        <div className="panel-empty">
+                            <div className="panel-empty-icon">📊</div>
+                            <p>Scenario analysis will appear here after you generate a causal model.</p>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="scenario-panel">
+                    <div className="panel-header">
+                        <h2>Scenario Analysis</h2>
+                        <p>{selectedNode ? `Editing: ${selectedNode.label}` : 'Click a node to modify values'}</p>
+                    </div>
+                    {selectedNode && (
+                        <NodeDetail
+                            node={nodes.find(n => n.id === selectedNode.id)}
+                            onValueChange={onValueChange}
+                        />
+                    )}
+                    <div className="scenarios-list">
+                        {scenarios.map(s => (
+                            <ScenarioCard key={s.id} scenario={s} />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // ===== MAIN APP =====
+        function App() {
+            const [query, setQuery] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+            const [isGenerated, setIsGenerated] = useState(false);
+            const [nodesVisible, setNodesVisible] = useState(false);
+            const [edgesVisible, setEdgesVisible] = useState(false);
+            const [nodes, setNodes] = useState(MOCK_NODES);
+            const [selectedNode, setSelectedNode] = useState(null);
+            const [forceKey, setForceKey] = useState(0);
+
+            const scenarios = useMemo(() => generateScenarios(nodes), [nodes]);
+
+            const handleGenerate = useCallback(() => {
+                if (isLoading) return;
+                setIsLoading(true);
+                setIsGenerated(false);
+                setNodesVisible(false);
+                setEdgesVisible(false);
+                setSelectedNode(null);
+                setNodes(MOCK_NODES.map(n => ({ ...n, value: 'MODERATE' })));
+
+                // Simulate loading
+                setTimeout(() => {
+                    setIsLoading(false);
+                    setIsGenerated(true);
+                    setNodesVisible(true);
+                    setForceKey(k => k + 1);
+
+                    // Show edges after nodes
+                    setTimeout(() => {
+                        setEdgesVisible(true);
+                    }, 800);
+                }, 1800);
+            }, [isLoading]);
+
+            const handleNodeClick = useCallback((node) => {
+                setSelectedNode(prev => prev?.id === node.id ? null : node);
+            }, []);
+
+            const handleValueChange = useCallback((nodeId, value) => {
+                setNodes(prev => prev.map(n =>
+                    n.id === nodeId ? { ...n, value } : n
+                ));
+                setSelectedNode(prev => prev?.id === nodeId ? { ...prev, value } : prev);
+                setForceKey(k => k + 1);
+            }, []);
+
+            return (
+                <>
+                    <div className="topbar">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+                            <a href="index.html" className="back-link">
+                                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                                    <path d="M19 12H5m7-7l-7 7 7 7" />
+                                </svg>
+                                Back to Clarytiq
+                            </a>
+                            <div className="topbar-logo">
+                                <div className="topbar-logo-icon">CM</div>
+                                <div className="topbar-logo-text">Causal<span>Mind</span></div>
+                            </div>
+                        </div>
+                        <div className="topbar-badge">Interactive Demo</div>
+                    </div>
+
+                    <div className="app-layout">
+                        <InputSection
+                            query={query}
+                            setQuery={setQuery}
+                            onGenerate={handleGenerate}
+                            isLoading={isLoading}
+                        />
+                        <GraphArea
+                            key={forceKey}
+                            nodes={nodes}
+                            edges={MOCK_EDGES}
+                            nodesVisible={nodesVisible}
+                            edgesVisible={edgesVisible}
+                            selectedNode={selectedNode}
+                            onNodeClick={handleNodeClick}
+                        />
+                        <ScenarioPanel
+                            scenarios={scenarios}
+                            selectedNode={selectedNode}
+                            nodes={nodes}
+                            onValueChange={handleValueChange}
+                            isGenerated={isGenerated}
+                        />
+                    </div>
+                </>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
